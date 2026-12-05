@@ -17,18 +17,21 @@ tasks:
     covers: [AC-001.1, AC-001.2, AC-001.3, AC-001.5, AC-001.6, AC-001.7]
     parallel_safe: true
     depends_on: [t1]
+    done: true
   - id: t3
     title: Add the task list component and the page styles
     files: [app/_components/task-list.tsx, app/globals.css]
     covers: [AC-001.1, AC-001.2, AC-001.6]
     parallel_safe: true
     depends_on: [t1]
+    done: true
   - id: t4
     title: Add the add-task form and wire the contract adapter
     files: [app/_components/add-task-form.tsx, tests/contract/adapter.ts]
     covers: [AC-001.3, AC-001.4, AC-001.5, AC-001.7]
     parallel_safe: true
     depends_on: [t1]
+    done: true
   - id: t5
     title: Compose the start page with the server action and task board
     files: [app/actions.ts, app/_components/task-board.tsx, app/page.tsx, tests/page.test.tsx, e2e/home.spec.ts, e2e/smoke.spec.ts]
