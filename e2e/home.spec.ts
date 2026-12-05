@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("home page renders with its landmarks", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "taskboard36-web" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Tasks" })).toBeVisible();
   await expect(page.getByRole("banner")).toBeVisible();
   await expect(page.getByRole("main")).toHaveAttribute("id", "main-content");
   await expect(page.getByRole("contentinfo")).toBeVisible();
@@ -10,7 +10,7 @@ test("home page renders with its landmarks", async ({ page }) => {
 
 test("the health endpoint is linked and answers", async ({ page, request }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Check health" })).toHaveAttribute("href", "/api/health");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Health" })).toHaveAttribute("href", "/api/health");
   expect((await request.get("/api/health")).ok()).toBeTruthy();
 });
 
@@ -22,7 +22,9 @@ test("unknown routes show the friendly 404", async ({ page }) => {
 
 test("the layout works on a phone without horizontal scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
-  await page.goto("/");
+  const response = await page.goto("/");
+  // Without TASK_API_URL the page shows the load error but still answers 200.
+  expect(response?.status()).toBe(200);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
