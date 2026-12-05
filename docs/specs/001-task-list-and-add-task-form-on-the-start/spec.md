@@ -1,7 +1,7 @@
 ---
 spec_id: 001-task-list-and-add-task-form-on-the-start
 title: Task list and add-task form on the start page
-status: building
+status: done
 priority: P1
 shape: web-nextjs
 parent: ika100-demo/taskboard36-gitops:001-persistent-tasks-in-postgres-and-task
@@ -164,3 +164,4 @@ TASK_API_URL (server-only, never NEXT_PUBLIC_; document it in docs/env-vars.md);
 - 2026-12-05 created from the system plan, with its criteria (spec 147)
 - 2026-12-05 approved
 - 2026-12-05 building
+- 2026-12-05 done
