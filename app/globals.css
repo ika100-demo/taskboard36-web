@@ -486,6 +486,10 @@ section > .muted {
   overflow-wrap: anywhere;
 }
 
+.form-message:empty {
+  display: none;
+}
+
 .icon-warning {
   flex: none;
   color: var(--danger);
