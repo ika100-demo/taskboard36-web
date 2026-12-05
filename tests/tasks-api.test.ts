@@ -74,7 +74,28 @@ describe("createTask", () => {
     expect(init.method).toBe("POST");
     expect(JSON.parse(init.body)).toEqual({ title: "Buy milk", due_date: "2026-12-24" });
     expect(new Headers(init.headers).get("content-type")).toBe("application/json");
+    expect(new Headers(init.headers).get("accept")).toBe("application/json");
+    expect(init.cache).toBe("no-store");
     expect(init.signal).toBeDefined();
+  });
+
+  it("AC-001.7 bounds every call to 5000 ms", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockResolvedValue(json(200, []));
+    await listTasks();
+    await createTask({ title: "x", due_date: null });
+    expect(timeout).toHaveBeenCalledTimes(2);
+    expect(timeout).toHaveBeenNthCalledWith(1, 5000);
+    expect(timeout).toHaveBeenNthCalledWith(2, 5000);
+    timeout.mockRestore();
+  });
+
+  it("AC-001.6 bounds the list call to 5000 ms", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockResolvedValue(json(200, []));
+    await listTasks();
+    expect(timeout).toHaveBeenCalledWith(5000);
+    timeout.mockRestore();
   });
 
   it("AC-001.3 sends null for an empty due date", async () => {

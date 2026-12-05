@@ -59,6 +59,9 @@ describe("AddTaskForm", () => {
     expect(screen.getByLabelText("Title")).toHaveValue(title);
     expect(screen.getByLabelText("Due date (optional)")).toHaveValue("2026-12-24");
     expect(screen.getByLabelText("Title")).toHaveAttribute("aria-invalid", "true");
+    const slot = document.querySelector("#task-title-error");
+    expect(slot).toHaveTextContent("Enter a title of 1 to 200 characters");
+    expect(screen.getByLabelText("Title")).toHaveAttribute("aria-describedby", "task-title-error");
   });
 
   it("AC-001.5 shows the 422 msg at the title field and keeps the values", async () => {
@@ -70,6 +73,8 @@ describe("AddTaskForm", () => {
     expect(screen.getByLabelText("Title")).toHaveValue("Buy milk");
     expect(screen.getByLabelText("Due date (optional)")).toHaveValue("2026-12-24");
     expect(screen.getByLabelText("Title")).toHaveAttribute("aria-invalid", "true");
+    expect(document.querySelector("#task-title-error")).toHaveTextContent("Title is not allowed");
+    expect(screen.getByLabelText("Title")).toHaveAttribute("aria-describedby", "task-title-error");
   });
 
   it("AC-001.7 shows the save error and keeps the values when the submit fails", async () => {
@@ -77,7 +82,9 @@ describe("AddTaskForm", () => {
     const { onAdded } = renderForm(submit);
     fill("Buy milk", "2026-12-24");
     send();
-    expect(await screen.findByRole("alert")).toHaveTextContent("The task could not be saved. Please try again.");
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("The task could not be saved. Please try again."),
+    );
     expect(onAdded).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Title")).toHaveValue("Buy milk");
     expect(screen.getByLabelText("Due date (optional)")).toHaveValue("2026-12-24");

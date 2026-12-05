@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { addTask } from "@/app/actions";
+import type { TaskInput } from "@/lib/tasks/model";
 
 const fetchMock = vi.fn();
 
@@ -24,6 +25,7 @@ describe("addTask server action", () => {
       task: created,
     });
     expect(fetchMock.mock.calls[0][1].method).toBe("POST");
+    expect(fetchMock.mock.calls[0][1].signal).toBeDefined();
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ title: "Buy milk", due_date: "2026-12-24" });
   });
 
@@ -33,6 +35,23 @@ describe("addTask server action", () => {
       fields: { title: "Enter a title of 1 to 200 characters" },
     });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("AC-001.4 rejects a missing title without calling the API", async () => {
+    const input = { due_date: "2026-12-24" } as unknown as TaskInput;
+    await expect(addTask(input)).resolves.toEqual({
+      kind: "rejected",
+      fields: { title: "Enter a title of 1 to 200 characters" },
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("AC-001.7 bounds the create call to 5000 ms", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockResolvedValue(new Response("{}", { status: 503 }));
+    await addTask({ title: "x", due_date: null });
+    expect(timeout).toHaveBeenCalledWith(5000);
+    timeout.mockRestore();
   });
 
   it("AC-001.5 returns the API's 422 message for the title", async () => {

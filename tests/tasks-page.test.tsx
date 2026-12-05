@@ -67,8 +67,11 @@ describe("start page", () => {
   });
 
   it("AC-001.6 passes a timeout signal so a slow API cannot hang the page", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
     fetchMock.mockResolvedValue(json(200, []));
     await openStartPage();
     expect(fetchMock.mock.calls[0][1].signal).toBeDefined();
+    expect(timeout).toHaveBeenCalledWith(5000);
+    timeout.mockRestore();
   });
 });
