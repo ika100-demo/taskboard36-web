@@ -30,6 +30,8 @@ describe("AddTaskForm", () => {
     send();
     await waitFor(() => expect(onAdded).toHaveBeenCalledWith(created));
     expect(submit).toHaveBeenCalledWith({ title: "Buy milk", due_date: "2026-12-24" });
+    await waitFor(() => expect(screen.getByLabelText("Title")).toHaveValue(""));
+    expect(screen.getByLabelText("Due date (optional)")).toHaveValue("");
   });
 
   it("AC-001.3 submits null for an empty date and clears the form on success", async () => {
